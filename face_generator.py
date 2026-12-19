@@ -24,6 +24,7 @@ sys.path.insert(0, SRC_DIR)
 
 from models.face_decoder import FaceDecoder
 import data_preprocessing.ast_audio_preprocess as audio_processing
+from domain_adapter import load_domain_adapter
 
 
 # Model configuration
@@ -88,6 +89,8 @@ def load_models():
 
 # Load models once
 ast, face_decoder, feature_extractor = load_models()
+# Opt-in only. If configured, an invalid research checkpoint fails explicitly.
+domain_adapter = load_domain_adapter(os.environ.get("S2F_DOMAIN_ADAPTER_PATH"), DEVICE)
 
 
 def generate_face(audio_path, output_path):
@@ -131,6 +134,9 @@ def generate_face(audio_path, output_path):
         with torch.no_grad():
             embeddings = ast(input_values).logits
 
+            if domain_adapter is not None:
+                embeddings = domain_adapter(embeddings)
+
             landmarks, images = face_decoder(embeddings)
 
         temp_image = (
@@ -145,7 +151,7 @@ def generate_face(audio_path, output_path):
         fig, axes = plt.subplots(1, 1, figsize=(12, 8))
 
         axes.imshow(temp_image)
-        axes.set_title("Reconstructed image")
+        axes.set_title("Synthetic facial representation (not identification)")
         axes.axis("off")
         axes.scatter(x, y, c="red", marker="o", s=2)
 
@@ -160,3 +166,4 @@ def generate_face(audio_path, output_path):
     finally:
         if os.path.exists(normalized_file_path):
             os.remove(normalized_file_path)
+

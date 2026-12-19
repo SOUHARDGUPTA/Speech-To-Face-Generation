@@ -187,3 +187,8 @@ GitHub: [@SOUHARDGUPTA](https://github.com/SOUHARDGUPTA)
 ---
 
 *Developed as a Deep Learning project exploring speech-based facial representation generation.*
+
+## Optional MAV-Celeb research domain adapter
+
+A separately trained bounded AST-embedding adapter can be enabled for local research. The baseline remains the default. See [the adapter instructions](docs/mavceleb-adapter.md) for checkpoint requirements, configuration, evaluation limitations, and tests. Generated representations are synthetic and do not verify a speaker’s appearance, identity or emotions.
+
